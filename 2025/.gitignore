@@ -1,0 +1,8 @@
+input/*.txt
+
+debug/
+target/
+
+Cargo.lock
+
+**/*.rs.bk
