@@ -18,6 +18,8 @@
 
         cargo-watch
         cargo-expand
+
+        pre-commit
       ];
     };
   };
