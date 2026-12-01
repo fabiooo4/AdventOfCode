@@ -11,7 +11,7 @@ pub fn solve(input: &str) -> SolutionPair {
         hash_map
             .entry(*value)
             .and_modify(|counter| *counter += 1)
-            .or_insert(0);
+            .or_insert(1);
     });
 
     // Your solution here...
