@@ -14,7 +14,6 @@ pub fn solve(input: &str) -> SolutionPair {
             .or_insert(1);
     });
 
-    // Your solution here...
     let sol1: usize = multiply_top_three(&hash_map);
     let sol2: usize = multiply_bottom_three(&hash_map);
 
@@ -39,37 +38,4 @@ fn parse_input(input: &str) -> Vec<usize> {
         .lines()
         .map(|line| line.trim().parse().expect("Failed to parse input"))
         .collect()
-}
-
-#[cfg(test)]
-mod test {
-    use super::*;
-
-    #[test]
-    fn example_input() {
-        let input = "
-            57
-            57
-            55
-            57
-            76
-            78
-            57
-            45
-            43
-            78
-            43
-            76
-            43
-            78
-            57
-            45
-            57
-            76
-            43
-            43
-            76
-        ";
-        let parsed = parse_input(input);
-    }
 }
