@@ -6,9 +6,8 @@ use crate::{Solution, SolutionPair};
 
 pub fn solve(input: &str) -> SolutionPair {
     let forest: Forest = parse_input(input);
-    println!("{forest}");
 
-    let sol1: u64 = 0;
+    let sol1: usize = forest.count_squares();
     let sol2: u64 = 0;
 
     (Solution::from(sol1), Solution::from(sol2))
@@ -72,17 +71,13 @@ impl From<Vec<Vec<Tile>>> for Forest {
 
 impl Forest {
     fn count_squares(&self) -> usize {
-        println!("{self}");
-
         let mut count = 0;
         for (y, row) in self.tiles.iter().enumerate() {
             for (x, tile) in row.iter().enumerate() {
                 match tile {
                     Tile::Ground => continue,
                     Tile::Tree => {
-                        if self.is_square(x, y) {
-                            count += 1;
-                        }
+                        count += self.squares_from(x, y);
                     }
                 }
             }
@@ -91,46 +86,46 @@ impl Forest {
         count
     }
 
-    fn row_tree_pos(&self, x: usize, y: usize) -> Option<(usize, usize)> {
-        for (y, row) in self.tiles[y..].iter().enumerate() {
-            for (x, tile) in row[x + 1..].iter().enumerate() {
-                match tile {
-                    Tile::Ground => continue,
-                    Tile::Tree => return Some((x + 1, y)),
-                }
+    fn squares_from(&self, x: usize, y: usize) -> usize {
+        let top_left = (x, y);
+
+        let mut count = 0;
+        for top_right in self.row_tree_pos(top_left) {
+            let h_distance = top_right.0.saturating_sub(top_left.0);
+
+            if self.has_tree_in_col(top_left, h_distance)
+                && self.has_tree_in_col(top_right, h_distance)
+            {
+                count += 1;
             }
         }
 
-        None
+        count
     }
 
-    // fn col_tree_pos(&self, x: usize, y: usize) -> Option<(usize, usize)> {
-    //     for sub_x in y + 1..self.tiles.len() {
-    //         for sub_y in x..self
-    //             .tiles
-    //             .first()
-    //             .expect("Failed to index in empty forest")
-    //             .len()
-    //         {
-    //             let idx_err = "Failed to index in forest column";
-    //             let tile = self.tiles.get(x).expect(idx_err).get(y).expect(idx_err);
-    //
-    //             match tile {
-    //                 Tile::Ground => continue,
-    //                 Tile::Tree => return Some((sub_x, sub_y)),
-    //             }
-    //         }
-    //     }
-    //
-    //     None
-    // }
+    fn row_tree_pos(&self, pos: (usize, usize)) -> Vec<(usize, usize)> {
+        let mut trees = vec![];
+        let row = self.tiles.get(pos.1).expect("Failed to index in forest");
 
-    fn has_tree_in_col(&self, x: usize, y: usize, side: usize) -> bool {
-        let expected_pos = (x, y + side);
+        for (col, tile) in row[pos.0..].iter().skip(1).enumerate() {
+            match tile {
+                Tile::Ground => continue,
+                Tile::Tree => trees.push((col + 1 + pos.0, pos.1)),
+            }
+        }
 
-        println!("expected_pos: {expected_pos:?}");
-        let expected_tile = match self.tiles.get(expected_pos.0) {
-            Some(row) => match row.get(expected_pos.1) {
+        trees
+    }
+
+    fn has_tree_in_col(&self, pos: (usize, usize), length: usize) -> bool {
+        let expected_pos = (pos.0, pos.1 + length);
+        if expected_pos.1 >= self.tiles.len() || expected_pos.0 >= self.tiles.first().unwrap().len()
+        {
+            return false;
+        }
+
+        let expected_tile = match self.tiles.get(expected_pos.1) {
+            Some(row) => match row.get(expected_pos.0) {
                 Some(tile) => tile,
                 None => return false,
             },
@@ -138,31 +133,10 @@ impl Forest {
             None => return false,
         };
 
-        println!("expected_tile: {expected_tile}");
-
         match expected_tile {
             Tile::Ground => false,
             Tile::Tree => true,
         }
-    }
-
-    fn is_square(&self, x: usize, y: usize) -> bool {
-        let top_left = (x, y);
-
-        println!("\ntop_left = {top_left:?}");
-
-        let top_right = self.row_tree_pos(top_left.0, top_left.1);
-        let top_right = match top_right {
-            Some(top_right) => (top_right.0 + top_left.0, top_right.1 + top_left.1),
-            None => return false,
-        };
-
-        println!("top_right = {top_right:?}");
-
-        let h_distance = top_right.0.saturating_sub(top_left.0);
-
-        self.has_tree_in_col(top_left.0, top_left.1, h_distance)
-            && self.has_tree_in_col(top_right.0, top_right.1, h_distance)
     }
 }
 
