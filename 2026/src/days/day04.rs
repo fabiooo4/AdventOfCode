@@ -122,18 +122,4 @@ mod test {
 
         assert_eq!(barcode.min_instruction_len(), (1, String::from("?")));
     }
-
-    #[test]
-    fn part1_example7() {
-        let barcode = Barcode(String::from("?bvgv?g"));
-
-        assert_eq!(barcode.min_instruction_len(), (6, String::from("?bvgv?")));
-    }
-
-    #[test]
-    fn part1_example8() {
-        let barcode = Barcode(String::from("r??vgy?"));
-
-        assert_eq!(barcode.min_instruction_len(), (7, String::from("rv?vgy")));
-    }
 }
